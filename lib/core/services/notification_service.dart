@@ -1,42 +1,65 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
 
   static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
-    'studypal',
-    'StudyPal',
+    'studify',
+    'Studify',
     description: 'Task & exam reminders',
     importance: Importance.max,
   );
 
-  /// call in main() after tz.initializeTimeZones()
+  /// 🔹 Initialize once in main()
   static Future<void> init() async {
     const initAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: initAndroid);
-
     await _plugin.initialize(initSettings);
 
-    // إنشاء القناة لأندرويد
-    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final androidImpl = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
+    // قناة الإشعارات
     await androidImpl?.createNotificationChannel(_channel);
 
-    // لأندرويد 13+: اطلب إذن الإشعارات (اختياري بس مفيد)
+    // ✨ دا اللي بيطلع الدايلوج الرسمي على Android 13+
     await androidImpl?.requestNotificationsPermission();
-
-    // لو هتستخدم exact alarms (مش لازم لمعظم الحالات):
-    // await androidImpl?.requestExactAlarmsPermission();
   }
 
-  /// جدولة إشعار لموعد محدد (one-shot)
+  /// 🔹 Request permission cleanly
+  static Future<void> ensurePermission(BuildContext context) async {
+    final status = await Permission.notification.status;
+    if (status.isDenied || status.isRestricted) {
+      final result = await Permission.notification.request();
+      if (result.isGranted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✅ Notifications permission granted!')),
+        );
+      } else if (result.isPermanentlyDenied) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('⚠️ Notifications permanently disabled'),
+            action: SnackBarAction(
+              label: 'Open Settings',
+              onPressed: openAppSettings,
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  /// 🔹 Schedule notification (updated API for v17+)
   static Future<void> schedule({
     required int id,
     required String title,
     required String body,
     required DateTime at,
-    String? payload,
   }) async {
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -54,16 +77,7 @@ class NotificationService {
       body,
       tz.TZDateTime.from(at, tz.local),
       details,
-
-      // ✅ API الحديثة:
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-
-      // التفسير الزمني مطلوب
-      // uiLocalNotificationDateInterpretation:
-      //     UILocalNotificationDateInterpretation.absoluteTime,
-
-      // ❌ لا تستخدم matchDateTimeComponents هنا لأنها للتكرار (يومي/أسبوعي)
-      payload: payload,
     );
   }
 

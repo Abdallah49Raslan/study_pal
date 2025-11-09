@@ -1,8 +1,9 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 class Spacing {
-  static const xs = 4.0;
-  static const sm = 8.0;
-  static const md = 12.0;
-  static const lg = 16.0;
-  static const xl = 24.0;
-  static const xxl = 32.0;
+  static double xs = 4.w;
+  static double sm = 8.w;
+  static double md = 12.w;
+  static double lg = 16.w;
+  static double xl = 24.w;
+  static double xxl = 32.w;
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localization/flutter_localization.dart';
 // بعدين هتولّد AppLocalizations من ARB (flutter gen-l10n)
 // دلوقتي هنحط واجهة بسيطة لحد ما تضيف ARB
 typedef T = L10n;
@@ -13,12 +13,12 @@ class L10n {
     Locale('ar'),
   ];
 
-  static const localizationsDelegates = [
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    // لما تضيف gen-l10n، زوّد: AppLocalizations.delegate
-  ];
+  // static  localizationsDelegates = [
+  //   GlobalMaterialLocalizations.delegate,
+  //   GlobalWidgetsLocalizations.delegate,
+  //   GlobalCupertinoLocalizations.delegate,
+  //   // لما تضيف gen-l10n، زوّد: AppLocalizations.delegate
+  // ];
 
   static bool isRTL(Locale l) => l.languageCode == 'ar';
 
